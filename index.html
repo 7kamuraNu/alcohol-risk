@@ -32,7 +32,7 @@ a{color:inherit} :focus-visible{outline:2px solid var(--series);outline-offset:2
 
 <header>
   <h1>飲酒量リスクシミュレーター</h1>
-  <p class="sub">非飲酒者に比べてどれくらい病気になりやすいか計算するシミュレーターです。<br><span id="basisNote">2005年から2024年に発表された合計17本の研究論文の結果をもとに計算しています。</span></p>
+  <p class="sub">非飲酒者に比べてどれくらい病気になりやすいか計算するシミュレーターです。<br><span id="basisNote">2005年から2024年に発表された合計15本の研究論文の結果をもとに計算しています。</span></p>
 </header>
 
 <style>
@@ -130,6 +130,7 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
 .bar{position:absolute;left:0;top:0;height:18px;width:0;background:var(--series);border-radius:0 4px 4px 0;transition:width .25s ease}
 .bar.over{border-radius:0;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,0 100%)}
 .bar.out{background:repeating-linear-gradient(135deg,var(--series) 0 4px,transparent 4px 8px);outline:1px solid var(--series);outline-offset:-1px}
+.bar.ref{opacity:.45}
 .val.muted{font-weight:500;color:var(--ink2)}
 .val{position:absolute;top:50%;transform:translateY(-50%);left:0;margin-left:6px;font-size:13px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;transition:left .25s ease}
 .grp{font-size:13px;color:var(--head);padding:12px 0 2px;font-weight:700}
@@ -148,6 +149,7 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
     <div class="gridlines" id="gridlines"></div>
     <div class="r axis"><span></span><div class="plot" id="axisPlot"></div><span></span></div>
     <div id="rows"></div>
+    <p class="sub" id="occNote" style="display:none;margin:8px 0 0">※ お酒をときどき飲む人と比べた倍率です。</p>
   </div>
 </section>
 
@@ -198,17 +200,17 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
   var S={
     zhao:doi("Zhao 2023","10.1001/jamanetworkopen.2023.6185"), 
     roe15:doi("Roerecke 2015","10.2471/BLT.14.142141"),
-    im22:doi("Im 2022","10.1002/ijc.33917"), tamura:doi("Tamura 2022","10.1111/cas.15172"),
+    tamura:doi("Tamura 2022","10.1111/cas.15172"),
     mizoue:doi("Mizoue 2008","10.1093/aje/kwn073"), shimazu:doi("Shimazu 2012","10.1002/ijc.26255"),
     bag:doi("Bagnardi 2015","10.1038/bjc.2014.579"), mill19:doi("Millwood 2019","10.1016/S0140-6736(18)31772-0"), sawada:doi("Sawada 2014","10.1002/ijc.28423"), inoue:doi("Inoue 2005","10.1038/sj.bjc.6602277"),
     cecchini:doi("Cecchini 2024","10.1161/HYPERTENSIONAHA.124.22703"), millwood:doi("Millwood 2023","10.1016/S2468-2667(23)00217-7"),
     im23:doi("Im 2023","10.1038/s41591-023-02383-8"),
-    csengeri:doi("Csengeri 2021","10.1093/eurheartj/ehaa953"), han:doi("Han 2020","10.1155/2020/1032049"),
+    csengeri:doi("Csengeri 2021","10.1093/eurheartj/ehaa953"),
     llamosas:doi("Llamosas-Falcón 2022","10.3389/fgstr.2022.1005729"),
     sak16:doi("Sakiyama 2016","10.1038/srep25360")
   };  // effect measure each source reports, shown in the method text
   var RRm="相対リスク（RR）", HRm="ハザード比（HR）";
-  var MEAS={zhao:RRm,bag:RRm,roe15:RRm,im22:HRm,tamura:HRm,mizoue:HRm,shimazu:HRm,sawada:HRm,inoue:HRm,cecchini:RRm,mill19:RRm,im23:HRm,csengeri:HRm,han:RRm,llamosas:RRm};
+  var MEAS={zhao:RRm,bag:RRm,roe15:RRm,tamura:HRm,mizoue:HRm,shimazu:HRm,sawada:HRm,inoue:HRm,cecchini:RRm,mill19:RRm,im23:HRm,csengeri:HRm,llamosas:RRm};
   Object.keys(MEAS).forEach(function(k){S[k].m=MEAS[k];});
 
 
@@ -219,16 +221,16 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
     zhaoM:interp([[0,1],[88,1.00],[241,1.01],[381,1.15],[455,1.34]]),
     zhaoF:interp([[0,1],[88,1.00],[241,1.21],[381,1.34],[455,1.61]]),
     esoAvg:interp([[0,1],[44,1.54],[219,2.20],[350,4.24]]), esoAct:interp([[0,1],[350,2.99],[700,8.94]]), esoInact:interp([[0,1],[350,36.15],[700,159]]),
+    mizoueF:interp([[0,1],[80,1.00],[161,1.57]]),
     mizoue:interp([[0,1],[241,1.42],[402,1.95],[563,2.15],[700,2.96]]),
     tamuraM:interp([[0,1],[80,1.00],[241,1.09],[402,1.18],[563,1.21],[700,1.29]]),
     tamuraF:interp([[0,1],[80,1.00],[241,1.22]]),
-    gasAct:pow(1.02,280,420), gasInact:pow(3.36,280,420),
     shimazuM:interp([[0,1],[80,1.00],[241,1.06],[402,1.07],[563,1.76],[644,1.66]]),
     liverF:interp([[0,1],[44,1.02],[219,1.14],[350,1.59]]),
     oral:interp([[0,1],[44,1.33],[219,2.18],[350,3.02]]), larynx:interp([[0,1],[44,1.00],[219,1.57],[350,1.63]]),
     prostate:interp([[0,1],[75,1.23],[225,1.51],[300,1.41]]),
     breast:interp([[0,1],[44,1.00],[219,1.44]]),
-    cancerM:interp([[0,1],[75,1.18],[225,1.17],[375,1.43],[450,1.61]]),
+    cancerM:interp([[0,1],[75,1.07],[225,1.06],[375,1.30],[450,1.46]]),
     htM:interp([[0,1],[84,1.16],[168,1.30],[252,1.41],[336,1.48]]),
     htF:interp([[0,1],[84,1.01],[168,1.15],[252,1.39],[336,1.71]]),
     hemM:pow(1.58,280,420), iscM:pow(1.27,280,420), 
@@ -292,23 +294,23 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
           per("12.5gを超え50g以下")+"の人：1.57倍"+CI("0.78","3.16")+"（偶然でも起こりうる程度の差です）",
           per("50gを超える")+"の人：1.63倍"+CI("0.70","3.79")+"（偶然でも起こりうる程度の差です）"]],
         ["このページの計算","お酒を飲まない人のリスクを1倍とします。最初の2つの区分は、区分の真ん中の摂取量（"+wk("44g")+"と"+wk("219g")+"）でその区分の倍率になるとみなします。上限のない3つ目の区分は、"+wk("350g（1日あたり平均50g）")+"の時点でその倍率になるとみなし、それより多い場合も同じ倍率のままにしています。その間の摂取量については、前後の倍率をなめらかにつないでいます。1倍を下回る結果は、リスクが下がるとは言い切れないため、1.00倍（上昇なし）として扱っています。アジアの研究は3〜4件と少なく、どの区分も偶然でも起こりうる程度の差なので、この項目の倍率は不確かです。"]]};}},
-    {grp:"がん",name:"大腸がん",res:function(c){var lines=[
+    {grp:"がん",name:"大腸がん",res:function(c){return c.sex==="f"
+      ?{f:F.mizoueF,basis:"日本の5件の追跡研究のまとめ（女性）",src:[S.mizoue],lines:[
+        ["使った研究","日本国内の5件の追跡研究（大腸がんになった人は合計2,802人）の結果をまとめた解析です（Mizoue 2008）。女性の結果を使っています。"],
+        ["研究の結果",["お酒を飲まない女性と比べたとき、大腸がんになるリスクは次のとおりでした。",
+          "お酒をときどきしか飲まない（週1回未満の）女性：0.96倍"+CI("0.70","1.32")+"（偶然でも起こりうる程度の差です）",
+          "週1回以上飲み、"+per("23g未満")+"の女性：0.93倍"+CI("0.70","1.23")+"（偶然でも起こりうる程度の差です）",
+          "週1回以上飲み、"+per("23g以上")+"の女性：1.57倍"+CI("1.11","2.21")]],
+        ["このページの計算",per("23g未満")+"の範囲は、大腸がんになるリスクが上がるとも下がるとも言い切れない結果なので、1.00倍として扱っています。リスクがないことが確かめられたわけではありません。上限のない「"+per("23g以上")+"」の区分は、"+wk("161g（1日あたり平均23g）")+"の時点で1.57倍になるとみなし、その間をなめらかにつないでいます。それより多い場合も1.57倍を表示します。この倍率は「"+per("23g以上")+"の女性」全体の平均的な値で、とくに多く飲む人の実際のリスクは、これより高い可能性があります。"]]}
+      :{f:F.mizoue,basis:"日本の5件の追跡研究のまとめ（男性）",src:[S.mizoue],lines:[
         ["使った研究","日本国内の5件の追跡研究（大腸がんになった人は合計2,802人）の結果をまとめた解析です（Mizoue 2008）。"],
         ["研究の結果",["お酒を飲まない男性と比べたとき、大腸がんになるリスクは次のとおりでした。",
           per("23g以上46g未満")+"の男性：大腸がんになるリスクは1.42倍"+CI("1.21","1.66"),
           per("46g以上69g未満")+"の男性：大腸がんになるリスクは1.95倍"+CI("1.53","2.49"),
           per("69g以上92g未満")+"の男性：大腸がんになるリスクは2.15倍"+CI("1.74","2.64"),
           per("92g以上")+"の男性：大腸がんになるリスクは2.96倍"+CI("2.27","3.86")]],
-        ["このページの計算",MID]];
-      if(c.sex==="f")lines.push(["女性の扱い","女性でも、純アルコール摂取量が多いほど大腸がんになるリスクが高いことは、この研究で報告されています。ただし、女性について摂取量の区分ごとの倍率を確認できなかったため、男性の倍率を女性にもそのまま使っています。"]);
-      return {f:F.mizoue,basis:"日本の5件の追跡研究のまとめ"+(c.sex==="f"?"（男性の値で代用）":""),src:[S.mizoue],lines:lines};}},
+        ["このページの計算",MID]]};}},
     {grp:"がん",name:"胃がん",res:function(c){
-      if(c.aldh!=="avg"){var act=c.aldh==="active", T=act?"活性型":"低活性型";
-        var lines=[["使った研究","中国の約51万人を追跡した研究の参加者のうち、お酒を飲む男性を、ALDH2の遺伝子型ごとに分けて調べた解析です（Im 2022）。"],
-          ["研究の結果",act?"ALDH2が活性型の男性では、1週間あたりの純アルコール摂取量が280g多くても、胃がんになるリスクは1.02倍"+CI("0.73","1.41")+"で、ほとんど変わりませんでした。":"ALDH2が低活性型の男性では、1週間あたりの純アルコール摂取量が280g多いごとに、胃がんになるリスクが3.36倍になっていました。ただし、この結果は誤差の幅が1.73倍から6.54倍までと広く、不確かさが大きい数字です。"],
-          ["このページの計算","「1週間あたりの純アルコール摂取量が280g増えるごとに、胃がんになるリスクが"+(act?"1.02":"3.36")+"倍になる」という関係を、そのまま使っています。"]];
-        if(c.sex==="f")lines.push(["女性の扱い","ALDH2の遺伝子型別に胃がんリスクを調べた女性のデータが見つからなかったため、男性の研究結果から求めた倍率を、女性にもそのまま当てはめています。女性の実際のリスクは、この値と異なる可能性があります。"]);
-        return {lim:420,f:act?F.gasAct:F.gasInact,basis:"ALDH2が"+T+"の中国男性",src:[S.im22],lines:lines};}
       return c.sex==="f"
         ?{f:F.tamuraF,basis:"日本の6件の追跡研究のまとめ（女性）",src:[S.tamura],lines:[
           ["使った研究","日本国内の6件の追跡研究（参加者は合計約25.6万人）の結果をまとめた解析です（Tamura 2022）。"],
@@ -333,7 +335,7 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
           per("12.5gを超え50g以下")+"の人：1.14倍"+CI("0.97","1.33")+"（偶然でも起こりうる程度の差です）",
           per("50gを超える")+"の人：1.59倍"+CI("1.27","2.00")]],
         ["このページの計算","お酒を飲まない人のリスクを1倍とします。最初の2つの区分は、区分の真ん中の摂取量（"+wk("44g")+"と"+wk("219g")+"）でその区分の倍率になるとみなします。上限のない3つ目の区分は、"+wk("350g（1日あたり平均50g）")+"の時点でその倍率になるとみなし、それより多い場合も同じ倍率のままにしています。その間の摂取量については、前後の倍率をなめらかにつないでいます。"]]};})()
-      :{f:F.shimazuM,basis:"日本の4件の追跡研究のまとめ（男性）",src:[S.shimazu],lines:[
+      :{occ:true,f:F.shimazuM,basis:"日本の4件の追跡研究のまとめ（男性）",src:[S.shimazu],lines:[
         ["使った研究","日本国内の4件の追跡研究（参加者は合計約17.5万人）の結果をまとめた解析です（Shimazu 2012）。"],
         ["研究の結果",["お酒をときどきしか飲まない男性と比べたとき、肝がんになるリスクは次のとおりでした。",
           per("23g未満")+"の男性：肝がんになるリスクは0.88倍"+CI("0.57","1.36")+"（偶然でも起こりうる程度の差です）",
@@ -363,12 +365,13 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
         ["このページの計算","リスクが上がらないことが確かめられたわけではなく、判断できるだけのデータがない状態です。そのため、倍率は表示せず「データ不足」としています。乳がんなど、部位ごとのがんのリスクは、それぞれの項目を見てください。"]]}
       :{f:F.cancerM,basis:"日本の追跡研究JPHC（男性）",src:[S.inoue],lines:[
         ["使った研究","日本の追跡研究「JPHC研究」に参加した男性約3.5万人の結果です（Inoue 2005）。ここでの「全がん」は、部位を問わず何らかのがんになることを指します。"],
-        ["研究の結果",["お酒をときどきしか飲まない男性と比べたとき、何らかのがんになるリスクは次のとおりでした。",
-          wk("1g以上149g以下")+"の男性：がんになるリスクは1.18倍"+CI("0.96","1.44")+"（偶然でも起こりうる程度の差です）",
-          wk("150g以上299g以下")+"の男性：がんになるリスクは1.17倍"+CI("0.96","1.44")+"（偶然でも起こりうる程度の差です）",
-          wk("300g以上449g以下")+"の男性：がんになるリスクは1.43倍"+CI("1.17","1.75"),
-          wk("450g以上")+"の男性：がんになるリスクは1.61倍"+CI("1.32","1.97")]],
-        ["このページの計算",MID+"上限のない「"+wk("450g以上")+"」の区分は、"+wk("450g")+"の時点で1.61倍になるとみなし、それより多い場合も1.61倍のままにしています。"]]};}},
+        ["研究の結果",["論文は「お酒をときどきしか飲まない男性」を基準（1倍）にして結果を示しています。論文の数値と95%信頼区間は次のとおりです。",
+          "お酒を飲まない男性：1.10倍"+CI("0.90","1.34"),
+          wk("1g以上149g以下")+"の男性：1.18倍"+CI("0.96","1.44"),
+          wk("150g以上299g以下")+"の男性：1.17倍"+CI("0.96","1.44"),
+          wk("300g以上449g以下")+"の男性：1.43倍"+CI("1.17","1.75"),
+          wk("450g以上")+"の男性：1.61倍"+CI("1.32","1.97")]],
+        ["このページの計算","論文の各区分の倍率を「お酒を飲まない男性」の1.10倍で割って、お酒を飲まない男性を基準にした倍率に直しています（1.07倍、1.06倍、1.30倍、1.46倍）。直したあとの倍率の信頼区間は、論文からは求められません。なお、この研究の「飲まない男性」には、以前は飲んでいてやめた人が含まれている可能性があります。"+MID+"上限のない「"+wk("450g以上")+"」の区分は、"+wk("450g")+"の時点で1.46倍になるとみなし、それより多い場合も1.46倍を表示します。"]]};}},
     {grp:"循環器",name:"高血圧",res:function(c){var f=c.sex==="f", w=f?"女性":"男性", v=f?["1.01","1.15","1.39","1.71"]:["1.16","1.30","1.41","1.48"];
       return {f:f?F.htF:F.htM,basis:"23件の追跡研究のまとめ（"+w+"）",src:[S.cecchini],lines:[
         ["使った研究","世界各国の23件の追跡研究の結果をまとめた解析です（Cecchini 2024）。男女別の結果を使っています。"],
@@ -394,9 +397,9 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
         ["研究の結果",["結果は次の2つです。",
           "遺伝子型を利用した解析：1週間あたりの純アルコール摂取量が280g多くても、虚血性心疾患になるリスクは1.04倍"+CI("0.94","1.14")+"で、偶然でも起こりうる程度の差でした",
           "飲み方の解析：1回の飲酒で純アルコールを60gを超えて飲む習慣のある男性は、1週間あたりの合計摂取量が同じ男性と比べて、虚血性心疾患になるリスクが1.11倍"+CI("1.03","1.19")+"でした"]],
-        ["このページの計算","「1週間あたりの純アルコール摂取量が280g増えるごとに、リスクが1.04倍になる」という関係を使っています。さらに、あなたが入力した1回あたりの純アルコール摂取量が60g以上のときは、その倍率に1.11倍を掛けています。"]];
+        ["このページの計算","「1週間あたりの純アルコール摂取量が280g増えるごとに、リスクが1.04倍になる」という関係を使っています。飲み方についての結果（1.11倍）は、別の種類の解析から出た数字なので、倍率には掛けていません。1回に多く飲む人は、ここに表示している倍率より高くなる可能性があります。"]];
       if(c.sex==="f")lines.push(["女性の扱い",FEM]);
-      return {lim:420,f:function(g,b){return F.ihd(g)*(b?1.11:1);},basis:"遺伝子型を利用した中国の研究＋飲み方の解析（男性）",src:[S.im23],lines:lines};}},
+      return {lim:420,f:F.ihd,basis:"遺伝子型を利用した中国の研究（男性）",src:[S.im23],lines:lines};}},
     {grp:"循環器",name:"心房細動",res:function(){return {f:F.af,basis:"欧州の追跡研究のまとめ（男女計）",src:[S.csengeri],lines:[
         ["使った研究","欧州の複数の追跡研究（デンマーク、フィンランド、イタリア、ノルウェー、スウェーデンの5つの研究。解析に使われたのは男女あわせて約9.2万人）の結果をまとめた解析です（Csengeri 2021）。心房細動とは、心臓の拍動のリズムが乱れる不整脈の一種です。"],
         ["研究の結果",["お酒を飲まない人と比べたとき、心房細動になるリスクは次のとおりでした。",
@@ -414,14 +417,8 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
       if(c.aldh==="active"){src=src.concat([S.sak16]);
         lines.push(["遺伝子型について","ALDH2の活性型は、日本人男性を調べた研究で、お酒を飲むかどうかとは別に、もともと痛風になりやすい遺伝子型だと報告されています（Sakiyama 2016）。ここに表示している倍率は、同じ遺伝子型でお酒を飲まない人と比べた倍率なので、計算の式は変えていません。"]);}
       if(c.sex==="f")lines.push(["女性の扱い",FEM]);
-      return {lim:420,f:F.gout,basis:"中国の追跡研究（男性）",src:src,lines:lines};}},
-    {grp:"生活習慣病",name:"2型糖尿病",res:function(c){var r=
-{f:function(g,b){return (g>399?1.16:1)*(b?1.23:1);},basis:"アジア人男性の研究のまとめ＋飲み方の解析",src:[S.han,S.im23],lines:[
-        ["使った研究","アジア人男性を対象にした8件の追跡研究の結果をまとめた解析（Han 2020）と、中国の男性について飲み方の影響を調べた解析（Im 2023）です。"],
-        ["研究の結果",["結果は次の2つです。",
-          "摂取量についての結果（Han 2020）："+per("57g以下")+"の男性では、2型糖尿病になるリスクとの関連は見られませんでした。57gを超えるとリスクが上がり、純アルコール摂取量がいちばん多いグループの男性は、いちばん少ないグループの男性の1.16倍"+CI("1.04","1.29")+"でした",
-          "飲み方についての結果（Im 2023）：1回の飲酒で純アルコールを60gを超えて飲む習慣のある男性は、1週間あたりの合計摂取量が同じ男性と比べて、2型糖尿病になるリスクが1.23倍"+CI("1.12","1.34")+"でした"]],
-        ["このページの計算",wk("399g以下（1日あたり平均57g以下）")+"の場合は1.00倍、それを超える場合は1.16倍としています。さらに、あなたが入力した1回あたりの純アルコール摂取量が60g以上のときは、その倍率に1.23倍を掛けています。"]]}; if(c.sex==="f")r.lines.push(["女性の扱い",FEM]); return r;}},
+      lines.push(["参考値としている理由","この倍率は、お酒を飲む男性どうしを比べて求めた「飲む量が多いほどどれだけ上がるか」という関係を、お酒を飲まない人まで延ばして使ったものです。お酒を飲まない人と直接比べた結果ではないため、グラフでは薄い色の棒で「参考」と表示しています。"]);
+      return {ref:true,lim:420,f:F.gout,basis:"中国の追跡研究（男性）",src:src,lines:lines};}},
     {grp:"生活習慣病",name:"肝硬変",res:function(c){var f=c.sex==="f", w=f?"女性":"男性", v=f?["3.34","9.35","17.54","23.32","25.33","25.77"]:["1.60","2.82","5.09","7.93","10.76","13.40"], ci=f?[CI("2.81","3.97"),CI("7.64","11.45"),CI("13.80","22.91"),CI("18.24","29.82"),CI("19.09","33.60"),CI("17.62","37.68")]:[CI("1.46","1.77"),CI("2.53","3.14"),CI("4.85","5.65"),CI("7.12","8.83"),CI("9.69","11.94"),CI("11.30","15.88")];
       return {lim:840,f:f?F.cirF:F.cirM,basis:"24件の研究のまとめ（"+w+"）",src:[S.llamosas],lines:[
         ["使った研究","世界各国の24件の研究（参加者は女性約211万人、男性約92万人）の結果を、男女別にまとめた解析です（Llamosas-Falcón 2022）。肝硬変になること、または肝硬変で亡くなることを調べています。この解析は、同じ量を飲んだ場合、女性のほうが男性より肝硬変になるリスクが高いと報告しています。"],
@@ -554,13 +551,13 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
       it.cur=it.res(ctx); if(!it.cur){it.on=false; it.row.style.display="none"; it.tr.style.display="none"; return;}
       it.out=!!it.cur.lim&&g>it.cur.lim; it.rr=it.cur.f(it.out?it.cur.lim:g,binge);
     });
-    var ax=AXIS, hi=ax[0];
+    var ax=AXIS, hi=ax[0], anyOcc=false;
     ITEMS.forEach(function(it){ if(!it.on)return;
       var p=Math.max(0,Math.min(100,(it.rr-1)/(hi-1)*100));
       it.bar.style.width=p+"%"; it.bar.classList.toggle("over",it.rr>hi); it.bar.classList.toggle("out",it.out); it.bar.style.display=it.cur.na?"none":"";
-      var lab=it.cur.na?"データ不足":it.out?"範囲外":fmt(it.rr);
+      var lab=it.cur.na?"データ不足":it.out?"範囲外":fmt(it.rr)+(it.cur.ref?"（参考）":it.cur.occ?" ※":""); it.bar.classList.toggle("ref",!!it.cur.ref&&!it.out); if(it.cur.occ)anyOcc=true;
       it.val.style.left=(it.cur.na?0:p)+"%"; it.val.textContent=lab; it.val.classList.toggle("muted",!!it.cur.na||it.out);
-      it.cell.textContent=it.cur.na?"データ不足のため推定できません":it.out?"いまの条件は推定範囲外です":"いまの条件で "+fmt(it.rr);
+      it.cell.textContent=it.cur.na?"データ不足のため推定できません":it.out?"いまの条件は推定範囲外です":"いまの条件で "+fmt(it.rr)+(it.cur.ref?"（参考値）":it.cur.occ?"（ときどき飲む人との比較）":"");
       it.row.setAttribute("aria-label",it.name+" "+(it.cur.na?"データ不足":it.out?"推定範囲外":fmt(it.rr)));
       it.dl.textContent="";
       var extra=[];
@@ -574,6 +571,7 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
       it.cur.src.forEach(function(x,k){ if(k)it.srcCell.appendChild(document.createTextNode("、"));
         var a=el("a",null,x.label); a.href=x.url; a.rel="noopener"; a.target="_blank"; it.srcCell.appendChild(a); });
     });
+    $("occNote").style.display=anyOcc?"":"none";
     var axisPlot=$("axisPlot"), gl=$("gridlines"); axisPlot.textContent=""; gl.textContent="";
     ax[1].forEach(function(t){
       var p=(t-1)/(hi-1)*100, lab=el("span","t",(t===1?"1.0":String(t))+"倍"); lab.style.left=p+"%"; axisPlot.appendChild(lab);
@@ -583,7 +581,7 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
     var flags=$("flags"); flags.textContent="";
     function flag(text){var f=el("div","flag"); f.appendChild(el("b",null,"▲")); f.appendChild(el("span",null,text)); flags.appendChild(f);}
     var lim=state.sex==="f"?20:40;
-    if(binge)flag("1回60g以上：一時多量飲酒にあたります。糖尿病と虚血性心疾患に上乗せがかかります。");
+    if(binge)flag("1回60g以上：一時多量飲酒にあたります。下の倍率は週の合計量だけで計算していて、1回に多く飲むことの影響は含んでいません。");
     if(perDay>=lim)flag("1日平均"+lim+"g以上：厚生労働省のガイドラインで、"+(state.sex==="f"?"女性":"男性")+"の生活習慣病リスクを高めるとされる量です。");
   }
   render();
