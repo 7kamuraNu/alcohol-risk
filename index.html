@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>飲酒量リスクシミュレーター</title>
-<meta name="claude:search" content="性別と、生ビール・瓶ビール・缶ビール・日本酒・焼酎・ワインなどお酒の種類ごとの量、週の回数を選ぶと、週あたりの純アルコール量を計算し、全死亡・部位別がん（食道、口腔・咽頭、喉頭、大腸、胃、肝、乳、前立腺）・循環器疾患（出血性脳卒中、脳梗塞など）・生活習慣病の相対リスクを横棒グラフで示すシミュレーター。顔が赤くなる体質の質問や遺伝子検査の結果からALDH2と型を任意で指定でき、未回答なら平均値で計算する。非飲酒者を1倍とし、計算式と出典論文の説明、遺伝子検査キットへのAmazonリンクを備えた計算ツール。">
+<meta name="claude:search" content="性別と、生ビール・瓶ビール・缶ビール・日本酒・焼酎・ワインなどお酒の種類ごとの量、週の回数を選ぶと、週あたりの純アルコール量を計算し、全死亡・部位別がん（食道、口腔・咽頭、喉頭、大腸、胃、肝、乳、前立腺）・循環器疾患（脳出血、脳梗塞など）・生活習慣病の相対リスクを横棒グラフで示すシミュレーター。顔が赤くなる体質の質問や遺伝子検査の結果からALDH2と型を任意で指定でき、未回答なら平均値で計算する。非飲酒者を1倍とし、計算式と出典論文の説明、遺伝子検査キットへのAmazonリンクを備えた計算ツール。">
 <style>
 :root{ /* layout: one column, input card above a grouped horizontal bar chart, method table below */
   --page:#f9f9f9; --surface:#ffffff; --ink:#191919; --ink2:#666666; --grid:#e7e7e7; --axis:#c2c2c2;
@@ -382,9 +382,9 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
           per("48g")+"の"+w+"：高血圧になるリスクは"+v[3]+"倍",
           "論文は「"+per("12g")+"の"+w+"」を基準（1倍）にして結果を示しています。論文の数値と95%信頼区間は、"+(f?"飲まない女性0.99倍（0.81〜1.21）、24gの女性1.14倍（1.04〜1.24）、36gの女性1.38倍（1.07〜1.78）、48gの女性1.69倍（1.09〜2.62）":"飲まない男性0.86倍（0.82〜0.90）、24gの男性1.12倍（1.09〜1.16）、36gの男性1.21倍（1.15〜1.27）、48gの男性1.27倍（1.20〜1.35）")+"です。上の倍率は、これらを「飲まない"+w+"」の値で割って、お酒を飲まない"+w+"を基準にした倍率に直したものです。直したあとの倍率の信頼区間は、論文からは求められません。"]],
         ["このページの計算","上の4つの摂取量のあいだは、前後の倍率をなめらかにつないで求めています。"]],lim:336};}},
-    {grp:"循環器",name:"出血性脳卒中",res:function(c){var r=
+    {grp:"循環器",name:"脳出血",res:function(c){var r=
       {f:F.hemM,basis:"遺伝子型を利用した中国の研究（男性）",src:[S.mill19],lines:[
-        ["使った研究","中国の約51万人を約10年追跡した研究です（Millwood 2019）。この研究は、お酒に強いかどうかを決める遺伝子型を利用して、飲酒そのものが脳卒中に与える影響を調べています。「お酒を飲まない人」や「ときどき飲む人」のグループを比較の基準にしないため、もともと健康な人が基準に集まることで倍率がゆがむ、という問題を避けられます。男性の値は、出血性脳卒中のうち脳出血についての結果です（くも膜下出血は含みません）。"],
+        ["使った研究","中国の約51万人を約10年追跡した研究です（Millwood 2019）。この研究は、お酒に強いかどうかを決める遺伝子型を利用して、飲酒そのものが脳卒中に与える影響を調べています。「お酒を飲まない人」や「ときどき飲む人」のグループを比較の基準にしないため、もともと健康な人が基準に集まることで倍率がゆがむ、という問題を避けられます。脳出血とは、脳の中の血管が破れて出血する脳卒中です。くも膜下出血は含みません。"],
         ["研究の結果","男性では、1週間あたりの純アルコール摂取量が280g多いごとに、脳出血になるリスクが1.58倍"+CI("1.36","1.84")+"になっていました。少量の飲酒でリスクが下がるという関係は見られませんでした。"],
         ["このページの計算","お酒を飲まない人のリスクを1倍とし、「1週間あたりの純アルコール摂取量が280g増えるごとに、脳出血になるリスクが1.58倍になる」という関係を、そのまま使っています。"]],lim:255}; if(c.sex==="f"){r.ref=true; r.lines.push(["女性の扱い",FEM]);} return r;}},
     {grp:"循環器",name:"脳梗塞",res:function(c){var r=
@@ -555,9 +555,9 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
     ITEMS.forEach(function(it){ if(!it.on)return;
       var p=Math.max(0,Math.min(100,(it.rr-1)/(hi-1)*100));
       it.bar.style.width=p+"%"; it.bar.classList.toggle("over",it.rr>hi); it.bar.classList.toggle("out",it.out); it.bar.style.display=it.cur.na?"none":"";
-      var lab=it.cur.na?"データ不足":it.out?"範囲外":fmt(it.rr)+(it.cur.ref?"（参考）":it.cur.occ?" ※":""); it.bar.classList.toggle("ref",!!it.cur.ref&&!it.out); if(it.cur.occ)anyOcc=true;
+      var lab=it.cur.na?"データ不足":it.out?"範囲外":(it.cur.ref?"約"+it.rr.toFixed(1)+"倍（参考）":fmt(it.rr)+(it.cur.occ?" ※":"")); it.bar.classList.toggle("ref",!!it.cur.ref&&!it.out); if(it.cur.occ)anyOcc=true;
       it.val.style.left=(it.cur.na?0:p)+"%"; it.val.textContent=lab; it.val.classList.toggle("muted",!!it.cur.na||it.out);
-      it.cell.textContent=it.cur.na?"データ不足のため推定できません":it.out?"いまの条件は推定範囲外です":"いまの条件で "+fmt(it.rr)+(it.cur.ref?"（参考値）":it.cur.occ?"（ときどき飲む人との比較）":"");
+      it.cell.textContent=it.cur.na?"データ不足のため推定できません":it.out?"いまの条件は推定範囲外です":"いまの条件で "+(it.cur.ref?"約"+it.rr.toFixed(1)+"倍（参考値）":fmt(it.rr)+(it.cur.occ?"（ときどき飲む人との比較）":""));
       it.row.setAttribute("aria-label",it.name+" "+(it.cur.na?"データ不足":it.out?"推定範囲外":fmt(it.rr)));
       it.dl.textContent="";
       var extra=[];
