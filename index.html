@@ -32,7 +32,7 @@ a{color:inherit} :focus-visible{outline:2px solid var(--series);outline-offset:2
 
 <header>
   <h1>飲酒量リスクシミュレーター</h1>
-  <p class="sub">非飲酒者に比べてどれくらい病気になりやすいか計算するシミュレーターです。<br><span id="basisNote">2005年から2024年に発表された合計20本の研究論文の結果をもとに計算しています。</span></p>
+  <p class="sub">非飲酒者に比べてどれくらい病気になりやすいか計算するシミュレーターです。<br><span id="basisNote">2005年から2024年に発表された合計17本の研究論文の結果をもとに計算しています。</span></p>
 </header>
 
 <style>
@@ -89,13 +89,13 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
     </div>
 
     <div class="total" aria-live="polite">
-      <div class="hero"><small>週</small><span id="heroG">180</span><small>g</small></div>
+      <div class="hero"><small>週</small><span id="heroG">0</span><small>g</small></div>
       <div class="derived" id="derived"></div>
     </div>
     <div class="flags" id="flags"></div>
 
     <details id="genoBox">
-      <summary>遺伝子型（任意）<span>答えない項目は平均値で計算します</span></summary>
+      <summary>遺伝子型（任意）<span>答えない場合は、遺伝子型で分けていない研究の値で計算します</span></summary>
       <div class="geno">
         <div class="fld">
           <span class="lbl" id="aldhLbl">ALDH2（アセトアルデヒドを分解する酵素）の検査結果</span>
@@ -171,7 +171,7 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
     <li><b>純アルコール摂取量</b>飲んだお酒に含まれるアルコールそのものの重さです。「お酒の量(ml) × 度数 × 0.8」で求めます。たとえば度数5%のビール500mlに含まれる純アルコールは20gです。</li>
     <li><b>1日あたりの平均と1週間あたりの関係</b>研究の多くは「1日あたりの純アルコール摂取量の平均」で結果を示します。これは、1週間に飲んだ純アルコールの合計を7で割った値です。週3回しか飲まない人でも、1週間の合計が180gなら、1日あたりの平均は約25.7gになります。</li>
     <li><b>「○倍」の意味</b>お酒を飲まない人（研究によっては、ときどきしか飲まない人）がその病気になるリスクを1.00倍としたとき、お酒を飲む人のリスクがその何倍にあたるかを表します。1.29倍なら、飲まない人より29%高いという意味です。</li>
-    <li><b>95%信頼区間</b>研究結果の誤差の幅です。本当の倍率は、95%の確からしさでこの範囲に入ると考えられます。幅が広いほど不確かな結果です。幅が1倍をまたぐ場合は、偶然でも起こりうる程度の差で、リスクが上がる（または下がる）とは言い切れません。</li>
+    <li><b>95%信頼区間</b>研究結果の不確かさの目安です。幅が広いほど不確かな結果です。幅が1倍をまたぐ場合は、偶然でも起こりうる程度の差で、リスクが上がる（または下がる）とは言い切れません。リスクがないことを示すものでもありません。</li>
 </ul>
   <div id="methods"></div>
 </section>
@@ -216,8 +216,8 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
   (function(){var ys=Object.keys(S).map(function(k){return Number(S[k].label.slice(-4));});
     document.getElementById("basisNote").textContent=Math.min.apply(null,ys)+"年から"+Math.max.apply(null,ys)+"年に発表された合計"+ys.length+"本の研究論文の結果をもとに計算しています。";})();
   var F={
-    zhaoM:interp([[0,1],[88,1.00],[241,1.01],[381,1.15],[525,1.34]]),
-    zhaoF:interp([[0,1],[88,1.00],[241,1.21],[381,1.34],[525,1.61]]),
+    zhaoM:interp([[0,1],[88,1.00],[241,1.01],[381,1.15],[455,1.34]]),
+    zhaoF:interp([[0,1],[88,1.00],[241,1.21],[381,1.34],[455,1.61]]),
     esoAvg:interp([[0,1],[44,1.54],[219,2.20],[350,4.24]]), esoAct:interp([[0,1],[350,2.99],[700,8.94]]), esoInact:interp([[0,1],[350,36.15],[700,159]]),
     mizoue:interp([[0,1],[241,1.42],[402,1.95],[563,2.15],[700,2.96]]),
     tamuraM:interp([[0,1],[80,1.00],[241,1.09],[402,1.18],[563,1.21],[700,1.29]]),
@@ -255,7 +255,7 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
           per("25g以上44g以下")+"の"+w+"：死亡するリスクは"+v[0]+"倍"+ci[0],
           per("45g以上64g以下")+"の"+w+"：死亡するリスクは"+v[1]+"倍"+ci[1],
           per("65g以上")+"の"+w+"：死亡するリスクは"+v[2]+"倍"+ci[2]]],
-        ["このページの計算",MID]];
+        ["このページの計算",MID+"上限のない「"+per("65g以上")+"」の区分は、"+wk("455g（1日あたり平均65g）")+"の時点でその倍率になるとみなし、それより多い場合も同じ倍率を表示します。この倍率は「"+per("65g以上")+"の人」全体の平均的な値で、とくに多く飲む人の実際のリスクは、これより高い可能性があります。"]];
       if(!f)lines.push(["補足","お酒に強いかどうかを決める遺伝子型を利用して、飲酒そのものが死亡に与える影響を調べた中国の研究（Millwood 2023）では、男性の1週間あたりの純アルコール摂取量が100g増えるごとに、死亡するリスクが1.07倍"+CI("1.05","1.10")+"になっていました。この結果を使うと、ここに表示している倍率より少し高くなります。"]);
       return {f:f?F.zhaoF:F.zhaoM,basis:"107件の追跡研究のまとめ（"+w+"）",src:f?[S.zhao]:[S.zhao,S.millwood],lines:lines};}},
     {grp:"がん",name:"食道がん",res:function(c){
@@ -526,7 +526,7 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
     else if(state.q1==="y"||state.q2==="y"){aldh="inactive"; how="低活性型（質問から推定）";}
     else if(state.q1==="n"&&state.q2==="n"){aldh="active"; how="活性型（質問から推定）";}
     var guessed=state.aldhKnown==="unknown"&&aldh!=="avg";
-    var aldhLong=aldh==="avg"?"未回答のため日本人の平均的な値":(aldh==="active"?"活性型":"低活性型")+(guessed?"（質問への回答から推定）":"（検査結果）");
+    var aldhLong=aldh==="avg"?"未回答のため、遺伝子型で分けていない研究の値":(aldh==="active"?"活性型":"低活性型")+(guessed?"（質問への回答から推定）":"（検査結果）");
     return {aldh:aldh,aldhTxt:how,aldhLong:aldhLong,guessed:guessed};
   }
 
@@ -546,7 +546,7 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
     var ge=genotype(), ctx={sex:state.sex,aldh:ge.aldh};
     $("heroG").textContent=String(Math.round(total));
     $("derived").textContent=(parts.length?parts.join(" ＋ ")+" ／ ":"")+"1回 "+Math.round(perOcc)+" g × 週"+state.freq+"回 ／ 1日平均 "+perDay.toFixed(1)+" g";
-    $("genoResult").textContent="計算に使うALDH2の型は、"+ge.aldhLong+"です。"+(ge.guessed?"質問からの推定は的中率が約9割で、検査の代わりにはなりません。":"");
+    $("genoResult").textContent=(ge.aldh==="avg"?"ALDH2の型が未回答のため、遺伝子型で分けていない研究の値で計算します。":"計算に使うALDH2の型は、"+ge.aldhLong+"です。")+(ge.guessed?"質問からの推定は的中率が約9割で、検査の代わりにはなりません。":"");
 
     ITEMS.forEach(function(it){
       it.on=!it.only||it.only===state.sex; it.row.style.display=it.on?"":"none"; it.tr.style.display=it.on?"":"none";
