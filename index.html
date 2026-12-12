@@ -128,6 +128,7 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
 .r .name{font-size:13px;padding-right:8px;line-height:1.25;white-space:nowrap}
 .r .plot{position:relative;height:18px}
 .bar{position:absolute;left:0;top:0;height:18px;width:0;background:var(--series);border-radius:0 4px 4px 0;transition:width .25s ease}
+.bar.over{border-radius:0;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,0 100%)}
 .val{position:absolute;top:50%;transform:translateY(-50%);left:0;margin-left:6px;font-size:13px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;transition:left .25s ease}
 .grp{font-size:13px;color:var(--head);padding:12px 0 2px;font-weight:700}
 .axis{height:22px;font-size:11px;color:var(--ink2);font-variant-numeric:tabular-nums}
@@ -143,6 +144,7 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
   <p class="sub">お酒を飲まない人のリスクを1.00倍としたとき、いまの飲み方で各項目のリスクが何倍になるかを示しています。1.29倍なら、飲まない人より29%高いという意味です。</p>
   <div class="chart" id="chart">
     <div class="gridlines" id="gridlines"></div>
+    <p class="sub" style="margin:0 0 6px">目盛りは1倍から5倍で固定です。5倍を超える項目は、棒が右端で止まり、先が矢印の形になります。</p>
     <div class="r axis"><span></span><div class="plot" id="axisPlot"></div><span></span></div>
     <div id="rows"></div>
   </div>
@@ -447,7 +449,7 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
   var state={sex:"m",freq:3,aldhKnown:"unknown",q1:"",q2:"",units:1,bev:{draft:0,bottle:0,can:0,sake:0,shochu:0,wine:0,whisky:0,chuhai:0,other:0},other:{abv:9,ml:350}};
   function bevGrams(b){return state.bev[b.id]*b.ml*b.abv/100*0.8;}
   var rowsEl=$("rows"), methods=$("methods");
-  var AXES=[[1.5,[1,1.25,1.5]],[2,[1,1.5,2]],[3,[1,2,3]],[5,[1,3,5]],[7,[1,3,5,7]],[9,[1,3,5,7,9]],[13,[1,5,9,13]],[21,[1,6,11,16,21]],[31,[1,11,21,31]]];
+  var AXIS=[5,[1,2,3,4,5]]; // fixed scale: bars never rescale with the data; values above 5 stop at the right edge with an arrow tip
 
   function el(tag,cls,text){var e=document.createElement(tag); if(cls)e.className=cls; if(text!=null)e.textContent=text; return e;}
   function fmt(rr){return rr.toFixed(2)+"倍";}
@@ -548,12 +550,10 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
       it.cur=it.res(ctx); if(!it.cur){it.on=false; it.row.style.display="none"; it.tr.style.display="none"; return;}
       it.rr=it.cur.f(g,binge); if(it.rr>max){max=it.rr; topIt=it;}
     });
-    var ax=AXES[AXES.length-1];
-    for(var i=0;i<AXES.length;i++){ if(AXES[i][0]>=max*1.02){ax=AXES[i];break;} }
-    var hi=ax[0];
+    var ax=AXIS, hi=ax[0];
     ITEMS.forEach(function(it){ if(!it.on)return;
       var p=Math.max(0,Math.min(100,(it.rr-1)/(hi-1)*100));
-      it.bar.style.width=p+"%"; it.val.style.left=p+"%"; it.val.textContent=fmt(it.rr);
+      it.bar.style.width=p+"%"; it.bar.classList.toggle("over",it.rr>hi); it.val.style.left=p+"%"; it.val.textContent=fmt(it.rr);
       it.cell.textContent="いまの条件で "+fmt(it.rr); it.row.setAttribute("aria-label",it.name+" "+fmt(it.rr));
       it.dl.textContent="";
       it.cur.lines.forEach(function(l){it.dl.appendChild(el("dt",null,l[0]));
