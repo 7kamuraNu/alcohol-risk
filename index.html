@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>飲酒量リスクシミュレーター</title>
-<meta name="claude:search" content="性別と、生ビール・瓶ビール・缶ビール・日本酒・焼酎・ワインなどお酒の種類ごとの量、週の回数を選ぶと、週あたりの純アルコール量を計算し、全死亡・部位別がん・循環器疾患・生活習慣病の相対リスクを横棒グラフで示すシミュレーター。顔が赤くなる体質の質問や遺伝子検査の結果からALDH2とADH1Bの型を任意で指定でき、未回答なら平均値で計算する。非飲酒者を1倍とし、計算式と出典論文の説明、遺伝子検査キットへのAmazonリンクを備えた計算ツール。">
+<meta name="claude:search" content="性別と、生ビール・瓶ビール・缶ビール・日本酒・焼酎・ワインなどお酒の種類ごとの量、週の回数を選ぶと、週あたりの純アルコール量を計算し、全死亡・部位別がん・循環器疾患・生活習慣病の相対リスクを横棒グラフで示すシミュレーター。顔が赤くなる体質の質問や遺伝子検査の結果からALDH2と型を任意で指定でき、未回答なら平均値で計算する。非飲酒者を1倍とし、計算式と出典論文の説明、遺伝子検査キットへのAmazonリンクを備えた計算ツール。">
 <style>
 :root{ /* layout: one column, input card above a grouped horizontal bar chart, method table below */
   --page:#f9f9f9; --surface:#ffffff; --ink:#191919; --ink2:#666666; --grid:#e7e7e7; --axis:#c2c2c2;
@@ -111,10 +111,6 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
             <div class="seg" id="q2" role="radiogroup" aria-labelledby="q2Lbl"></div>
           </div>
         </div>
-        <div class="fld">
-          <span class="lbl" id="adhLbl">ADH1B（アルコールを分解する酵素）の検査結果。質問で判別する確立した方法がないため、検査結果がある場合だけ選んでください</span>
-          <div class="seg" id="adh" role="radiogroup" aria-labelledby="adhLbl"></div>
-        </div>
         <div class="result" id="genoResult"></div>
         <a class="shop" id="kitLink" href="https://www.amazon.co.jp/dp/B0C9QQ9MBR?tag=ama3445_zon-22" target="_blank" rel="sponsored noopener">
           <img class="thumb" src="https://ws-fe.amazon-adsystem.com/widgets/q?_encoding=UTF8&amp;ASIN=B0C9QQ9MBR&amp;Format=_SL160_&amp;ID=AsinImage&amp;MarketPlace=JP&amp;ServiceVersion=20070822&amp;WS=1&amp;tag=ama3445_zon-22&amp;language=ja_JP" alt="" width="64" height="64" loading="lazy" onerror="this.remove()">
@@ -197,7 +193,7 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
   function doi(label,id){return {label:label,url:"https://doi.org/"+id};}
   var S={
     zhao:doi("Zhao 2023","10.1001/jamanetworkopen.2023.6185"), oze:doi("Oze 2019","10.1002/cam4.2514"),
-    roe15:doi("Roerecke 2015","10.2471/BLT.14.142141"), yang:doi("Yang 2010","10.3748/wjg.v16.i33.4210"),
+    roe15:doi("Roerecke 2015","10.2471/BLT.14.142141"),
     im22:doi("Im 2022","10.1002/ijc.33917"), tamura:doi("Tamura 2022","10.1111/cas.15172"),
     mizoue:doi("Mizoue 2008","10.1093/aje/kwn073"), shimazu:doi("Shimazu 2012","10.1002/ijc.26255"),
     iwase:doi("Iwase 2021","10.1002/ijc.33478"), inoue:doi("Inoue 2005","10.1038/sj.bjc.6602277"),
@@ -205,7 +201,7 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
     ikehara:doi("Ikehara 2013","10.1016/j.ypmed.2013.07.003"), im23:doi("Im 2023","10.1038/s41591-023-02383-8"),
     csengeri:doi("Csengeri 2021","10.1093/eurheartj/ehaa953"), han:doi("Han 2020","10.1155/2020/1032049"),
     llamosas:doi("Llamosas-Falcón 2023","10.1007/s12072-023-10584-z"), roerecke:doi("Roerecke 2019","10.14309/ajg.0000000000000340"),
-    sak16:doi("Sakiyama 2016","10.1038/srep25360"), sak17:doi("Sakiyama 2017","10.1038/s41598-017-02528-z")
+    sak16:doi("Sakiyama 2016","10.1038/srep25360")
   };
 
   // keep the header's paper count and year range in step with the source list
@@ -215,7 +211,6 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
     zhaoM:interp([[0,1],[88,1.00],[241,1.01],[381,1.15],[525,1.34]]),
     zhaoF:interp([[0,1],[88,1.00],[241,1.21],[381,1.34],[525,1.61]]),
     esoAvg:interp([[0,1],[241,3.71],[420,5.56]]), esoAct:interp([[0,1],[350,2.99],[700,8.94]]), esoInact:interp([[0,1],[350,36.15],[700,159]]),
-    adhSlow:interp([[0,1],[161,1.74],[322,2.06]]),
     mizoue:interp([[0,1],[241,1.42],[402,1.95],[563,2.15],[700,2.96]]),
     tamuraM:interp([[0,1],[80,1.00],[241,1.09],[402,1.18],[563,1.21],[700,1.29]]),
     tamuraF:interp([[0,1],[80,1.00],[241,1.22]]),
@@ -223,10 +218,10 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
     shimazuM:interp([[0,1],[80,1.00],[241,1.06],[402,1.07],[563,1.76]]),
     shimazuF:interp([[0,1],[80,1.00],[241,3.60]]),
     breast:interp([[0,1],[241,1.74]]),
-    cancerM:pow(1.096,100),
+    cancerM:interp([[0,1],[75,1.18],[225,1.17],[375,1.43],[450,1.61]]),
     htM:interp([[0,1],[84,1.16],[168,1.30],[252,1.41],[336,1.48]]),
     htF:interp([[0,1],[84,1.01],[168,1.15],[252,1.39],[336,1.71]]),
-    strokeM:pow(1.18,100), strokeF:interp([[0,1],[75,1.00],[375,2.19]]),
+    strokeM:pow(1.18,100), strokeF:interp([[0,1],[75,1.00],[300,2.19]]),
     ihd:pow(1.04,280),
     af:interp([[0,1],[42,1.07],[84,1.16],[168,1.36],[252,1.52],[336,1.59],[420,1.61]]),
     gout:pow(1.57,280),
@@ -238,7 +233,6 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
   function per(x){return "1日あたりの純アルコール摂取量が平均"+x;}
   function wk(x){return "1週間あたりの純アルコール摂取量が"+x;}
   var MID="研究が示しているのは、「"+per("23g以上46g未満")+"」のように、摂取量に幅のある区分ごとの倍率です。このページでは、各区分の真ん中の摂取量（この例なら1日あたり平均34.5g、1週間に直すと約241g）を飲む人が、その区分の倍率になるとみなします。区分の真ん中と真ん中の間にあたる摂取量については、前後の倍率をなめらかにつないで倍率を求めます。そのうえで、あなたが入力した1週間あたりの純アルコール摂取量を、この関係に当てはめています。";
-  var FEM="女性だけを対象にした十分なデータが見つからなかったため、男性の研究結果から求めた倍率を、女性にもそのまま使っています。";
   var TRACK="追跡研究とは、多くの人の飲酒習慣を最初に調べ、その後何年も追いかけて、誰が病気になったか、誰が亡くなったかを記録する研究です。";
   var ITEMS=[
     {grp:"全体",name:"全死亡",res:function(c){var f=c.sex==="f", w=f?"女性":"男性", v=f?["1.21","1.34","1.61"]:["1.01","1.15","1.34"];
@@ -254,6 +248,7 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
       return {f:f?F.zhaoF:F.zhaoM,basis:"107件の追跡研究のまとめ（"+w+"）",src:f?[S.zhao]:[S.zhao,S.millwood],lines:lines};}},
     {grp:"がん",name:"食道がん",res:function(c){
       var base,basis,src,lines;
+      if(c.aldh==="avg"&&c.sex==="f")return null;
       if(c.aldh==="avg"){base=F.esoAvg;basis="日本の8件の追跡研究のまとめ（たばこを吸わない男性）";src=[S.oze];lines=[
         ["使った研究","日本国内の8件の追跡研究（参加した男性は約16万人、そのうち食道がんになった人は954人）の結果をまとめた解析です（Oze 2019）。"],
         ["研究の結果",["たばこを吸わない男性のうち、"+per("23g未満")+"の男性と比べたとき、食道がんになるリスクは次のとおりでした。",
@@ -270,11 +265,8 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
         ["このページの計算","お酒を飲まない人の食道がんリスクを1倍とします。そのうえで、"+wk("350g（1日あたり平均50g）")+"の人のリスクが"+v[0]+"倍、"+wk("700g（1日あたり平均100g）")+"の人のリスクが"+v[1]+"倍になるように、その間を「摂取量が一定量増えるごとに、リスクが一定の割合で掛け算的に増える」形でつないでいます。"],
         ["補足",act?"ALDH2活性型の2つの値は、この形にほぼそのまま当てはまります。":"論文には1日あたり平均50gより少ない量での数値が示されていないため、0gから"+wk("350g")+"までも同じ形でつないでいます。論文の曲線が少ない量でより急に上がる形だった場合、このページの値は低めの見積もりになります。"]];}
       var f=base;
-      if(c.adh==="slow"){f=function(g){return base(g)*F.adhSlow(g);};basis+="＋ADH1B低活性型";src=src.concat([S.yang]);
-        lines.push(["ADH1B低活性型の上乗せ","ADH1Bが低活性型の人は、同じ量のお酒を飲んでも、ADH1Bが高活性型の人より食道がんになりやすいことが、複数の研究をまとめた解析で示されています（Yang 2010）。お酒を飲む人どうしで比べたときの差にもとづき、このページでは、"+wk("161g")+"の人では1.74倍、"+wk("322g以上")+"の人では2.06倍を、上で求めた倍率にさらに掛けています。この上乗せの大きさは、このページが独自に置いた仮定です。"]);}
-      if(c.sex==="f"&&c.aldh==="avg")lines.push(["女性の扱い",FEM]);
       return {f:f,basis:basis,src:src,lines:lines};}},
-    {grp:"がん",name:"大腸がん",res:function(c){var lines=[
+    {grp:"がん",name:"大腸がん",only:"m",res:function(c){var lines=[
         ["使った研究","日本国内の5件の追跡研究（大腸がんになった人は合計2,802人）の結果をまとめた解析です（Mizoue 2008）。"],
         ["研究の結果",["お酒を飲まない男性と比べたとき、大腸がんになるリスクは次のとおりでした。",
           per("23g以上46g未満")+"の男性：大腸がんになるリスクは1.42倍",
@@ -285,11 +277,10 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
       if(c.sex==="f")lines.push(["女性の扱い","女性でも、純アルコール摂取量が多いほど大腸がんになるリスクが高いことは、この研究で報告されています。ただし、女性について摂取量の区分ごとの倍率を確認できなかったため、男性の倍率を女性にもそのまま使っています。"]);
       return {f:F.mizoue,basis:"日本の5件の追跡研究のまとめ"+(c.sex==="f"?"（男性の値で代用）":""),src:[S.mizoue],lines:lines};}},
     {grp:"がん",name:"胃がん",res:function(c){
-      if(c.aldh!=="avg"){var act=c.aldh==="active", T=act?"活性型":"低活性型";
+      if(c.aldh!=="avg"&&c.sex==="m"){var act=c.aldh==="active", T=act?"活性型":"低活性型";
         var lines=[["使った研究","中国の約51万人を追跡した研究の参加者のうち、お酒を飲む男性を、ALDH2の遺伝子型ごとに分けて調べた解析です（Im 2022）。"],
           ["研究の結果",act?"ALDH2が活性型の男性では、1週間あたりの純アルコール摂取量が280g多くても、胃がんになるリスクは1.02倍で、ほとんど変わりませんでした。":"ALDH2が低活性型の男性では、1週間あたりの純アルコール摂取量が280g多いごとに、胃がんになるリスクが3.36倍になっていました。ただし、この結果は誤差の幅が1.73倍から6.54倍までと広く、不確かさが大きい数字です。"],
           ["このページの計算","「1週間あたりの純アルコール摂取量が280g増えるごとに、胃がんになるリスクが"+(act?"1.02":"3.36")+"倍になる」という関係を、そのまま使っています。"+wk("420gを超える")+"場合は、420gのときの倍率のままにしています。"]];
-        if(c.sex==="f")lines.push(["女性の扱い",FEM]);
         return {f:act?F.gasAct:F.gasInact,basis:"ALDH2が"+T+"の中国男性",src:[S.im22],lines:lines};}
       return c.sex==="f"
         ?{f:F.tamuraF,basis:"日本の6件の追跡研究のまとめ（女性）",src:[S.tamura],lines:[
@@ -336,7 +327,7 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
           wk("150g以上299g以下")+"の男性：がんになるリスクは1.17倍",
           wk("300g以上449g以下")+"の男性：がんになるリスクは1.43倍",
           wk("450g以上")+"の男性：がんになるリスクは1.61倍"]],
-        ["このページの計算","この4つの結果にいちばんよく合う関係として、「1週間あたりの純アルコール摂取量が100g増えるごとに、がんになるリスクが約1.10倍になる」という関係を当てはめています。この当てはめは、このページが独自に行った近似です。"]]};}},
+        ["このページの計算",MID+"上限のない「"+wk("450g以上")+"」の区分は、"+wk("450g")+"の時点で1.61倍になるとみなし、それより多い場合も1.61倍のままにしています。"]]};}},
     {grp:"循環器",name:"高血圧",res:function(c){var f=c.sex==="f", w=f?"女性":"男性", v=f?["1.01","1.15","1.39","1.71"]:["1.16","1.30","1.41","1.48"];
       return {f:f?F.htF:F.htM,basis:"23件の追跡研究のまとめ（"+w+"）",src:[S.cecchini],lines:[
         ["使った研究","世界各国の23件の追跡研究の結果をまとめた解析です（Cecchini 2024）。男女別の結果を使っています。"],
@@ -353,18 +344,17 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
         ["研究の結果",["お酒をときどきしか飲まない女性と比べたとき、脳卒中になるリスクは次のとおりでした。",
           wk("150g未満")+"の女性：脳卒中になるリスクは上がっていませんでした",
           wk("300g以上")+"の女性：脳卒中になるリスクは2.19倍"]],
-        ["このページの計算",wk("75g以下")+"の範囲は1.00倍とします。そこから、"+wk("375g")+"の女性のリスクが2.19倍になるように、なめらかにつないでいます。「"+wk("300g以上")+"の女性」が平均でどれだけ飲んでいたかは論文からわからないため、1週間あたり375gと仮定しています。"]]}
+        ["このページの計算",wk("75g以下")+"の範囲は1.00倍とします。上限のない「"+wk("300g以上")+"」の区分は、"+wk("300g")+"の時点で2.19倍になるとみなし、その間をなめらかにつないでいます。300gより多い場合も2.19倍のままにしています。"]]}
       :{f:F.strokeM,basis:"遺伝子型を利用した中国の研究（男性）",src:[S.millwood],lines:[
         ["使った研究","中国の約51万人を追跡した研究です（Millwood 2023）。お酒に強いかどうかを決める遺伝子型を利用することで、食事や運動など生活習慣の違いに左右されにくい形で、飲酒そのものが病気に与える影響を調べています。"],
         ["研究の結果","男性では、1週間あたりの純アルコール摂取量が100g多いごとに、脳卒中で亡くなるリスクが1.18倍になっていました。"],
         ["このページの計算","「1週間あたりの純アルコール摂取量が100g増えるごとに、脳卒中のリスクが1.18倍になる」という関係を、そのまま使っています。たとえば"+wk("200g")+"の男性なら、1.18×1.18で約1.39倍になります。"]]};}},
-    {grp:"循環器",name:"虚血性心疾患",res:function(c){var lines=[
+    {grp:"循環器",name:"虚血性心疾患",only:"m",res:function(c){var lines=[
         ["使った研究","中国の追跡研究に参加した男性の結果です（Im 2023）。虚血性心疾患とは、心筋梗塞や狭心症など、心臓の血管が詰まったり狭くなったりする病気です。遺伝子型を利用して飲酒そのものの影響を調べた解析と、飲み方（毎日飲むか、1回に大量に飲むか）の影響を調べた解析の、両方の結果を使っています。"],
         ["研究の結果",["結果は次の2つです。",
           "遺伝子型を利用した解析：1週間あたりの純アルコール摂取量が280g多くても、虚血性心疾患になるリスクは1.04倍で、偶然でも起こりうる程度の差でした",
           "飲み方の解析：1回の飲酒で純アルコールを60gを超えて飲む習慣のある男性は、1週間あたりの合計摂取量が同じ男性と比べて、虚血性心疾患になるリスクが1.11倍でした"]],
         ["このページの計算","「1週間あたりの純アルコール摂取量が280g増えるごとに、リスクが1.04倍になる」という関係を使っています。さらに、あなたが入力した1回あたりの純アルコール摂取量が60g以上のときは、その倍率に1.11倍を掛けています。"]];
-      if(c.sex==="f")lines.push(["女性の扱い",FEM]);
       return {f:function(g,b){return F.ihd(g)*(b?1.11:1);},basis:"遺伝子型を利用した中国の研究＋飲み方の解析（男性）",src:[S.im23],lines:lines};}},
     {grp:"循環器",name:"心房細動",res:function(){return {f:F.af,basis:"欧州の追跡研究のまとめ（男女計）",src:[S.csengeri],lines:[
         ["使った研究","欧州の複数の追跡研究（参加者は男女あわせて約10万人）の結果をまとめた解析です（Csengeri 2021）。心房細動とは、心臓の拍動のリズムが乱れる不整脈の一種です。"],
@@ -376,15 +366,14 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
           per("48g")+"の人：心房細動になるリスクは1.59倍",
           per("60g")+"の人：心房細動になるリスクは1.61倍"]],
         ["このページの計算","上の6つの摂取量のあいだは、前後の倍率をなめらかにつないで求めています。"+per("60gを超える")+"場合は、1.61倍のままにしています。"]]};}},
-    {grp:"生活習慣病",name:"痛風",res:function(c){var src=[S.im23], lines=[
+    {grp:"生活習慣病",name:"痛風",only:"m",res:function(c){var src=[S.im23], lines=[
         ["使った研究","中国の追跡研究に参加した男性の結果です（Im 2023）。"],
         ["研究の結果","男性では、1週間あたりの純アルコール摂取量が280g多いごとに、痛風になるリスクが1.57倍になっていました。同じ研究の、遺伝子型を利用して飲酒そのものの影響を調べた解析では2.33倍で、さらに高い結果でした。"],
         ["このページの計算","2つの結果のうち控えめなほうの、「1週間あたりの純アルコール摂取量が280g増えるごとに、痛風になるリスクが1.57倍になる」という関係を使っています。"]];
-      if(c.aldh==="active"||c.adh==="fast"){src=src.concat([S.sak16,S.sak17]);
-        lines.push(["遺伝子型について","ALDH2の活性型とADH1Bの高活性型は、日本人男性を調べた研究で、お酒を飲むかどうかとは別に、もともと痛風になりやすい遺伝子型だと報告されています（Sakiyama 2016、Sakiyama 2017）。ここに表示している倍率は、同じ遺伝子型でお酒を飲まない人と比べた倍率なので、計算の式は変えていません。"]);}
-      if(c.sex==="f")lines.push(["女性の扱い",FEM]);
+      if(c.aldh==="active"){src=src.concat([S.sak16]);
+        lines.push(["遺伝子型について","ALDH2の活性型は、日本人男性を調べた研究で、お酒を飲むかどうかとは別に、もともと痛風になりやすい遺伝子型だと報告されています（Sakiyama 2016）。ここに表示している倍率は、同じ遺伝子型でお酒を飲まない人と比べた倍率なので、計算の式は変えていません。"]);}
       return {f:F.gout,basis:"中国の追跡研究（男性）",src:src,lines:lines};}},
-    {grp:"生活習慣病",name:"2型糖尿病",res:function(c){return c.sex==="f"
+    {grp:"生活習慣病",name:"2型糖尿病",only:"m",res:function(c){return c.sex==="f"
       ?{f:function(g,b){return b?1.23:1;},basis:"飲み方の解析（中国男性）で代用",src:[S.im23],lines:[
         ["使った研究","女性については、純アルコール摂取量が増えるほど2型糖尿病になりやすい、という結果は確認できませんでした。そのため、1回に大量に飲む場合の影響についてだけ、中国の男性を調べた研究（Im 2023）の結果を使っています。"],
         ["研究の結果","1回の飲酒で純アルコールを60gを超えて飲む習慣のある男性は、1週間あたりの合計摂取量が同じ男性と比べて、2型糖尿病になるリスクが1.23倍でした（男性の結果です）。"],
@@ -427,7 +416,7 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
   ];
   var ABVS=[3,4,5,6,7,8,9,10,12,13,14,15,16,17,18,20,25,30,35,37,40,43,45,50,55,60];
   var MLS=[30,45,60,90,100,120,150,180,200,250,300,350,400,500,633,700,720,750,1000];
-  var state={sex:"m",freq:3,aldhKnown:"unknown",q1:"",q2:"",adh:"avg",units:1,bev:{draft:0,bottle:0,can:0,sake:0,shochu:0,wine:0,whisky:0,chuhai:0,other:0},other:{abv:9,ml:350}};
+  var state={sex:"m",freq:3,aldhKnown:"unknown",q1:"",q2:"",units:1,bev:{draft:0,bottle:0,can:0,sake:0,shochu:0,wine:0,whisky:0,chuhai:0,other:0},other:{abv:9,ml:350}};
   function bevGrams(b){return state.bev[b.id]*b.ml*b.abv/100*0.8;}
   var rowsEl=$("rows"), methods=$("methods");
   var AXES=[[1.5,[1,1.25,1.5]],[2,[1,1.5,2]],[3,[1,2,3]],[5,[1,3,5]],[7,[1,3,5,7]],[9,[1,3,5,7,9]],[13,[1,5,9,13]],[21,[1,6,11,16,21]],[31,[1,11,21,31]]];
@@ -465,7 +454,6 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
   seg("aldh","aldhKnown",[["unknown","わからない"],["active","活性型"],["inactive","低活性・不活性型"]]);
   seg("q1","q1",[["y","はい"],["n","いいえ"],["","未回答"]]);
   seg("q2","q2",[["y","はい"],["n","いいえ"],["","未回答"]]);
-  seg("adh","adh",[["avg","わからない"],["fast","高活性型"],["slow","低活性型"]]);
   BEVS.forEach(function(b){
     var row=el("div","bevrow"), nm=el("div","bevname"), left=el("span",null,b.name);
     left.id="bev-"+b.id+"-lbl"; b.noteEl=el("small",null,b.note); left.appendChild(b.noteEl); b.gEl=el("span","g");
@@ -495,18 +483,16 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
     b.sel=sel; box.appendChild(sel);
     row.appendChild(box); $("bev").appendChild(row);
   });
-  if(state.aldhKnown!=="unknown"||state.q1||state.q2||state.adh!=="avg")$("genoBox").open=true;
+  if(state.aldhKnown!=="unknown"||state.q1||state.q2)$("genoBox").open=true;
 
   function genotype(){
     var aldh="avg", how="未回答（平均）";
     if(state.aldhKnown!=="unknown"){aldh=state.aldhKnown; how=(aldh==="active"?"活性型":"低活性型")+"（検査結果）";}
     else if(state.q1==="y"||state.q2==="y"){aldh="inactive"; how="低活性型（質問から推定）";}
     else if(state.q1==="n"&&state.q2==="n"){aldh="active"; how="活性型（質問から推定）";}
-    var adhTxt={avg:"未回答（平均）",fast:"高活性型（検査結果）",slow:"低活性型（検査結果）"}[state.adh];
     var guessed=state.aldhKnown==="unknown"&&aldh!=="avg";
     var aldhLong=aldh==="avg"?"未回答のため日本人の平均的な値":(aldh==="active"?"活性型":"低活性型")+(guessed?"（質問への回答から推定）":"（検査結果）");
-    var adhLong={avg:"未回答のため平均的な値",fast:"高活性型（検査結果）",slow:"低活性型（検査結果）"}[state.adh];
-    return {aldh:aldh,adh:state.adh,aldhTxt:how,adhTxt:adhTxt,aldhLong:aldhLong,adhLong:adhLong,guessed:guessed};
+    return {aldh:aldh,aldhTxt:how,aldhLong:aldhLong,guessed:guessed};
   }
 
   function render(){
@@ -522,16 +508,17 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
       b.sel.value=n>3?String(n):""; b.sel.classList.toggle("on",n>3);});
     var total=perOcc*state.freq, g=Math.min(total,700);
     var perDay=total/7, binge=perOcc>=60&&total>0;
-    var ge=genotype(), ctx={sex:state.sex,aldh:ge.aldh,adh:ge.adh};
+    var ge=genotype(), ctx={sex:state.sex,aldh:ge.aldh};
     $("heroG").textContent=String(Math.round(total));
     $("derived").textContent=(parts.length?parts.join(" ＋ ")+" ／ ":"")+"1回 "+Math.round(perOcc)+" g × 週"+state.freq+"回 ／ 1日平均 "+perDay.toFixed(1)+" g";
-    $("genoResult").textContent="計算に使う型は、ALDH2が"+ge.aldhLong+"、ADH1Bが"+ge.adhLong+"です。"+(ge.guessed?"質問からの推定は的中率が約9割で、検査の代わりにはなりません。":"");
+    $("genoResult").textContent="計算に使うALDH2の型は、"+ge.aldhLong+"です。"+(ge.guessed?"質問からの推定は的中率が約9割で、検査の代わりにはなりません。":"");
 
     var max=1, topIt=null;
     ITEMS.forEach(function(it){
       it.on=!it.only||it.only===state.sex; it.row.style.display=it.on?"":"none"; it.tr.style.display=it.on?"":"none";
       if(!it.on)return;
-      it.cur=it.res(ctx); it.rr=it.cur.f(g,binge); if(it.rr>max){max=it.rr; topIt=it;}
+      it.cur=it.res(ctx); if(!it.cur){it.on=false; it.row.style.display="none"; it.tr.style.display="none"; return;}
+      it.rr=it.cur.f(g,binge); if(it.rr>max){max=it.rr; topIt=it;}
     });
     var ax=AXES[AXES.length-1];
     for(var i=0;i<AXES.length;i++){ if(AXES[i][0]>=max*1.02){ax=AXES[i];break;} }
