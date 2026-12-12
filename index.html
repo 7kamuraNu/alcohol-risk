@@ -32,7 +32,7 @@ a{color:inherit} :focus-visible{outline:2px solid var(--series);outline-offset:2
 
 <header>
   <h1>飲酒量リスクシミュレーター</h1>
-  <p class="sub">非飲酒者に比べてどれくらい病気になりやすいか計算するシミュレーターです。<br><span id="basisNote">2005年から2024年に発表された合計14本の研究論文の結果をもとに計算しています。</span></p>
+  <p class="sub">非飲酒者に比べてどれくらい病気になりやすいか計算するシミュレーターです。<br><span id="basisNote">2005年から2024年に発表された合計13本の研究論文の結果をもとに計算しています。</span></p>
 </header>
 
 <style>
@@ -150,7 +150,7 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
     <div class="gridlines" id="gridlines"></div>
     <div class="r axis"><span></span><div class="plot" id="axisPlot"></div><span></span></div>
     <div id="rows"></div>
-    <p class="sub" id="refNote" style="display:none;margin:8px 0 0"><span class="sw"></span>薄い色の棒：参考値（男性のデータを女性に当てはめた値など。くわしくは下の各項目の説明）</p>
+    <p class="sub" id="refNote" style="display:none;margin:8px 0 0"><span class="sw"></span>薄い色の棒：参考値（男性のデータを女性に当てはめた値。くわしくは下の各項目の説明）</p>
     <p class="sub" id="occNote" style="display:none;margin:4px 0 0">※ お酒をときどき飲む人と比べた倍率です。</p>
   </div>
 </section>
@@ -208,8 +208,7 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
     cecchini:doi("Cecchini 2024","10.1161/HYPERTENSIONAHA.124.22703"), millwood:doi("Millwood 2023","10.1016/S2468-2667(23)00217-7"),
     im23:doi("Im 2023","10.1038/s41591-023-02383-8"),
     csengeri:doi("Csengeri 2021","10.1093/eurheartj/ehaa953"),
-    llamosas:doi("Llamosas-Falcón 2022","10.3389/fgstr.2022.1005729"),
-    sak16:doi("Sakiyama 2016","10.1038/srep25360")
+    llamosas:doi("Llamosas-Falcón 2022","10.3389/fgstr.2022.1005729")
   };  // effect measure each source reports, shown in the method text
   var RRm="相対リスク（RR）", HRm="ハザード比（HR）";
   var MEAS={zhao:RRm,bag:RRm,roe15:RRm,tamura:HRm,mizoue:HRm,sawada:HRm,inoue:HRm,cecchini:RRm,mill19:RRm,im23:HRm,csengeri:HRm,llamosas:RRm};
@@ -237,7 +236,6 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
     hemM:pow(1.58,280,420), iscM:pow(1.27,280,420), 
     ihd:pow(1.04,280),
     af:interp([[0,1],[42,1.07],[84,1.16],[168,1.36],[252,1.52],[336,1.59],[420,1.61]]),
-    gout:pow(1.57,280),
     cirM:interp([[0,1],[140,1.60],[280,2.82],[420,5.09],[560,7.93],[700,10.76],[840,13.40]]),
     cirF:interp([[0,1],[140,3.34],[280,9.35],[420,17.54],[560,23.32],[700,25.33],[840,25.77]]),
   };
@@ -398,15 +396,6 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
           per("48g")+"の人：心房細動になるリスクは1.59倍"+CI("1.37","1.85"),
           per("60g")+"の人：心房細動になるリスクは1.61倍"+CI("1.35","1.92")]],
         ["このページの計算","上の6つの摂取量のあいだは、前後の倍率をなめらかにつないで求めています。"]],lim:420};}},
-    {grp:"生活習慣病",name:"痛風",res:function(c){var src=[S.im23], lines=[
-        ["使った研究","中国の追跡研究に参加した男性の結果です（Im 2023）。"],
-        ["研究の結果","男性では、1週間あたりの純アルコール摂取量が280g多いごとに、痛風になるリスクが1.57倍"+CI("1.33","1.86")+"になっていました。同じ研究の、遺伝子型を利用して飲酒そのものの影響を調べた解析では2.33倍"+CI("1.49","3.62")+"で、さらに高い結果でした。"],
-        ["このページの計算","2つの結果のうち控えめなほうの、「1週間あたりの純アルコール摂取量が280g増えるごとに、痛風になるリスクが1.57倍になる」という関係を使っています。"]];
-      if(c.aldh==="active"){src=src.concat([S.sak16]);
-        lines.push(["遺伝子型について","ALDH2の活性型は、日本人男性を調べた研究で、お酒を飲むかどうかとは別に、もともと痛風になりやすい遺伝子型だと報告されています（Sakiyama 2016）。ここに表示している倍率は、同じ遺伝子型でお酒を飲まない人と比べた倍率なので、計算の式は変えていません。"]);}
-      if(c.sex==="f")lines.push(["女性の扱い",FEM]);
-      lines.push(["参考値としている理由","この倍率は、お酒を飲む男性どうしを比べて求めた「飲む量が多いほどどれだけ上がるか」という関係を、お酒を飲まない人まで延ばして使ったものです。お酒を飲まない人と直接比べた結果ではないため、グラフでは薄い色の棒で表示しています。"]);
-      return {ref:true,lim:420,f:F.gout,basis:"中国の追跡研究（男性）",src:src,lines:lines};}},
     {grp:"生活習慣病",name:"肝硬変",res:function(c){var f=c.sex==="f", w=f?"女性":"男性", v=f?["3.34","9.35","17.54","23.32","25.33","25.77"]:["1.60","2.82","5.09","7.93","10.76","13.40"], ci=f?[CI("2.81","3.97"),CI("7.64","11.45"),CI("13.80","22.91"),CI("18.24","29.82"),CI("19.09","33.60"),CI("17.62","37.68")]:[CI("1.46","1.77"),CI("2.53","3.14"),CI("4.85","5.65"),CI("7.12","8.83"),CI("9.69","11.94"),CI("11.30","15.88")];
       return {lim:840,f:f?F.cirF:F.cirM,basis:"24件の研究のまとめ（"+w+"）",src:[S.llamosas],lines:[
         ["使った研究","世界各国の24件の研究（参加者は女性約211万人、男性約92万人）の結果を、男女別にまとめた解析です（Llamosas-Falcón 2022）。肝硬変になること、または肝硬変で亡くなることを調べています。この解析は、同じ量を飲んだ場合、女性のほうが男性より肝硬変になるリスクが高いと報告しています。"],
