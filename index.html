@@ -441,11 +441,11 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
     {id:"wine",name:"ワイン",note:"グラス1杯120ml・12%",abv:12,ml:120,u:"杯"},
     {id:"whisky",name:"ウイスキー",note:"シングル30ml・40%（ダブルは2杯）",abv:40,ml:30,u:"杯"},
     {id:"chuhai",name:"チューハイ・サワー",note:"350ml缶・7%",abv:7,ml:350,u:"本"},
-    {id:"other",name:"その他",note:"",abv:9,ml:350,u:"杯",custom:true}
+    {id:"other",name:"その他",note:"",abv:5,ml:350,u:"杯",custom:true}
   ];
   var ABVS=[3,4,5,6,7,8,9,10,12,13,14,15,16,17,18,20,25,30,35,37,40,43,45,50,55,60];
   var MLS=[30,45,60,90,100,120,150,180,200,250,300,350,400,500,633,700,720,750,1000];
-  var state={sex:"m",freq:3,aldhKnown:"unknown",q1:"",q2:"",units:1,bev:{draft:0,bottle:0,can:0,sake:0,shochu:0,wine:0,whisky:0,chuhai:0,other:0},other:{abv:9,ml:350}};
+  var state={sex:"m",freq:3,aldhKnown:"unknown",q1:"",q2:"",units:1,bev:{draft:0,bottle:0,can:0,sake:0,shochu:0,wine:0,whisky:0,chuhai:0,other:0},other:{abv:5,ml:350}};
   function bevGrams(b){return state.bev[b.id]*b.ml*b.abv/100*0.8;}
   var rowsEl=$("rows"), methods=$("methods");
   var AXIS=[5,[1,2,3,4,5]]; // fixed scale: bars never rescale with the data; values above 5 stop at the right edge with an arrow tip
