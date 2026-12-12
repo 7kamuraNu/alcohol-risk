@@ -63,7 +63,6 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
 .geno{display:flex;flex-direction:column;gap:14px;margin-top:12px}
 .q{font-size:14px}
 .shop{display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 12px;border:1px solid var(--axis);border-radius:10px;text-decoration:none;color:var(--ink);background:var(--surface)}
-.shop .thumb{flex:none;width:64px;height:64px;object-fit:contain;background:#fff;border-radius:6px}
 .shop .st{flex:1;display:flex;flex-direction:column;line-height:1.35}.shop b{font-size:14px}.shop small{font-size:12px;color:var(--ink2)}
 .shop .go{flex:none;font-size:22px;color:var(--ink2)}
 .result{font-size:13px;background:color-mix(in srgb,var(--series) 8%,transparent);border-radius:8px;padding:8px 10px}
@@ -113,7 +112,6 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
         </div>
         <div class="result" id="genoResult"></div>
         <a class="shop" id="kitLink" href="https://www.amazon.co.jp/dp/B0C9QQ9MBR?tag=ama3445_zon-22" target="_blank" rel="sponsored noopener">
-          <img class="thumb" src="https://ws-fe.amazon-adsystem.com/widgets/q?_encoding=UTF8&amp;ASIN=B0C9QQ9MBR&amp;Format=_SL160_&amp;ID=AsinImage&amp;MarketPlace=JP&amp;ServiceVersion=20070822&amp;WS=1&amp;tag=ama3445_zon-22&amp;language=ja_JP" alt="" width="64" height="64" loading="lazy" onerror="this.remove()">
           <span class="st"><b>自分の遺伝子型を調べる</b><small>Amazon：ジンメトリー ALCOHOL遺伝子検査</small></span>
           <span class="go" aria-hidden="true">›</span>
         </a>
@@ -261,6 +259,10 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
       return {f:f?F.zhaoF:F.zhaoM,basis:"107件の追跡研究のまとめ（"+w+"）",src:f?[S.zhao]:[S.zhao,S.millwood],lines:lines};}},
     {grp:"がん",name:"食道がん",res:function(c){
       var base,basis,src,lines;
+      if(c.aldh==="none")return {na:true,f:function(){return 1;},basis:"ALDH2が不活性型の人（データなし）",src:[S.roe15],lines:[
+        ["使った研究","ALDH2の遺伝子型ごとに食道がんリスクを調べた、日本の研究のまとめです（Roerecke 2015）。"],
+        ["研究の結果","この研究が倍率を示しているのは、ALDH2の遺伝子の片方だけが変化している「低活性型」と、変化のない「活性型」の人だけです。両方が変化している「不活性型」の人は、お酒をほとんど飲めないことが多く、飲酒量ごとの倍率は示されていません。"],
+        ["このページの計算","不活性型の人に当てはめられるデータがないため、倍率は表示せず「データ不足」としています。リスクが低いという意味ではありません。低活性型の人では、少ない量でも食道がんのリスクが大きく上がることが報告されています。"]]};
       if(c.aldh==="avg"){base=F.esoAvg;basis="アジアの研究のまとめ（男女計）";src=[S.bag];lines=[
         ["使った研究","世界各国の572件の研究をまとめた解析（Bagnardi 2015）のうち、アジアで行われた研究（11〜23件）だけをまとめた結果を使っています。食道がんのうち、日本人に多い扁平上皮がんについての結果です。この解析は、飲酒量を「"+per("12.5g以下")+"」「"+per("12.5gを超え50g以下")+"」「"+per("50gを超える")+"」の3つの区分に分け、お酒を飲まない人（ときどきしか飲まない人を含む場合があります）と比べています。アジアの結果は男女を分けずにまとめた値なので、男女とも同じ倍率を使っています。"],
         ["研究の結果",["お酒を飲まない人と比べたとき、食道がんになるリスクは次のとおりでした。",
@@ -276,7 +278,7 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
           per("50g")+"の人：食道がんになるリスクは"+v[0]+"倍"+ci[0],
           per("100g")+"の人：食道がんになるリスクは"+v[1]+"倍"+ci[1]]],
         ["このページの計算","お酒を飲まない人の食道がんリスクを1倍とします。そのうえで、"+wk("350g（1日あたり平均50g）")+"の人のリスクが"+v[0]+"倍、"+wk("700g（1日あたり平均100g）")+"の人のリスクが"+v[1]+"倍になるように、その間を「摂取量が一定量増えるごとに、リスクが一定の割合で掛け算的に増える」形でつないでいます。"],
-        ["補足",act?"ALDH2活性型の2つの値は、この形にほぼそのまま当てはまります。":"この値は、ALDH2の遺伝子の片方だけが変化している「低活性型」の人についての結果です。両方が変化している「不活性型」の人のデータは論文になく、このページでは同じ値を表示しています。不活性型の人の実際のリスクはわかっていません。論文には1日あたり平均50gより少ない量での数値が示されていないため、0gから"+wk("350g")+"までも同じ形でつないでいます。論文の曲線が少ない量でより急に上がる形だった場合、このページの値は低めの見積もりになります。"]];}
+        ["補足",act?"ALDH2活性型の2つの値は、この形にほぼそのまま当てはまります。":"この値は、ALDH2の遺伝子の片方だけが変化している「低活性型」の人についての結果です。論文には1日あたり平均50gより少ない量での数値が示されていないため、0gから"+wk("350g")+"までも同じ形でつないでいます。論文の曲線が少ない量でより急に上がる形だった場合、このページの値は低めの見積もりになります。"]];}
       var f=base;
       return {f:f,basis:basis,src:src,lines:lines,lim:c.aldh==="avg"?350:700};}},
     {grp:"がん",name:"口腔・咽頭がん",res:function(){return {f:F.oral,basis:"アジアの研究のまとめ（男女計）",src:[S.bag],lines:[
@@ -460,7 +462,7 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
   }
   seg("sex","sex",[["m","男性"],["f","女性"]]);
   seg("freq","freq",[[1,"1"],[2,"2"],[3,"3"],[4,"4"],[5,"5"],[6,"6"],[7,"7"]]);
-  seg("aldh","aldhKnown",[["unknown","わからない"],["active","活性型"],["inactive","低活性・不活性型"]]);
+  seg("aldh","aldhKnown",[["unknown","わからない"],["active","活性型"],["inactive","低活性型"],["none","不活性型"]]);
   seg("q1","q1",[["y","はい"],["n","いいえ"],["","未回答"]]);
   seg("q2","q2",[["y","はい"],["n","いいえ"],["","未回答"]]);
   BEVS.forEach(function(b){
@@ -496,11 +498,11 @@ summary span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
 
   function genotype(){
     var aldh="avg", how="未回答（平均）";
-    if(state.aldhKnown!=="unknown"){aldh=state.aldhKnown; how=(aldh==="active"?"活性型":"低活性型")+"（検査結果）";}
+    if(state.aldhKnown!=="unknown"){aldh=state.aldhKnown; how=(aldh==="active"?"活性型":aldh==="none"?"不活性型":"低活性型")+"（検査結果）";}
     else if(state.q1==="y"||state.q2==="y"){aldh="inactive"; how="低活性型（質問から推定）";}
     else if(state.q1==="n"&&state.q2==="n"){aldh="active"; how="活性型（質問から推定）";}
     var guessed=state.aldhKnown==="unknown"&&aldh!=="avg";
-    var aldhLong=aldh==="avg"?"未回答のため、遺伝子型で分けていない研究の値":(aldh==="active"?"活性型":"低活性型")+(guessed?"（質問への回答から推定）":"（検査結果）");
+    var aldhLong=aldh==="avg"?"未回答のため、遺伝子型で分けていない研究の値":(aldh==="active"?"活性型":aldh==="none"?"不活性型":"低活性型")+(guessed?"（質問への回答から推定）":"（検査結果）");
     return {aldh:aldh,aldhTxt:how,aldhLong:aldhLong,guessed:guessed};
   }
 
